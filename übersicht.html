@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Übersicht</title>
+</head>
+
+<body>
+    <p><a href="index.html">Zurück zum Formular</a></p>
+    <h1>Gespeicherte Einträge</h1>
+
+    <p id="leer" style="display:none;">Noch keine Einträge.</p>
+    <button type="button" id="alleLoeschen" style="display:none;">Alle löschen</button>
+    <div id="liste"></div>
+
+    <script>
+        const KEY = "medt_uebung5_eintraege";
+
+        function laden() {
+            try {
+                const t = localStorage.getItem(KEY);
+                return t ? JSON.parse(t) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function speichern(arr) {
+            localStorage.setItem(KEY, JSON.stringify(arr));
+        }
+
+        function zeile(box, label, wert) {
+            const p = document.createElement("p");
+            const s = document.createElement("strong");
+            s.textContent = label + ":";
+            p.appendChild(s);
+            p.appendChild(document.createTextNode(" " + (wert != null ? String(wert) : "")));
+            box.appendChild(p);
+        }
+
+        function anzeigen() {
+            const eintraege = laden();
+            const liste = document.getElementById("liste");
+            const leer = document.getElementById("leer");
+            const alleBtn = document.getElementById("alleLoeschen");
+            liste.innerHTML = "";
+
+            if (eintraege.length === 0) {
+                leer.style.display = "block";
+                alleBtn.style.display = "none";
+                return;
+            }
+            leer.style.display = "none";
+            alleBtn.style.display = "inline-block";
+
+            eintraege.forEach(function (e) {
+                const box = document.createElement("div");
+                box.style.border = "1px solid #ccc";
+                box.style.padding = "10px";
+                box.style.marginBottom = "10px";
+                zeile(box, "Vorname", e.firstname);
+                zeile(box, "Nachname", e.lastname);
+                zeile(box, "E-Mail", e.email);
+                zeile(box, "Telefon", e.phonenumber);
+                zeile(box, "Alter", e.age);
+                zeile(box, "Gespeichert", e.gespeichertAm);
+
+                const del = document.createElement("button");
+                del.type = "button";
+                del.textContent = "Diesen Eintrag löschen";
+                del.onclick = function () {
+                    speichern(laden().filter(function (x) { return x.id !== e.id; }));
+                    anzeigen();
+                };
+                box.appendChild(del);
+                liste.appendChild(box);
+            });
+        }
+
+        document.getElementById("alleLoeschen").onclick = function () {
+            if (confirm("Alle Einträge löschen?")) {
+                localStorage.removeItem(KEY);
+                anzeigen();
+            }
+        };
+
+        anzeigen();
+    </script>
+</body>
+
+</html>
